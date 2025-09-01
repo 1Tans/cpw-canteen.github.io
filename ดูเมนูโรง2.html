@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เมนูโรงอาหาร 2</title>
+  <link rel="icon" href="./logo.png">
+  <meta name="theme-color" content="#ff99cc">
+  <style>
+    body { font-family:"Prompt",sans-serif; background:#fdfbf4; margin:0; }
+    header { background:#ff99cc; padding:15px; text-align:center; color:#fff; position:relative; }
+    .menu-icon { position:absolute; left:15px; top:50%; transform:translateY(-50%); cursor:pointer; }
+    .container { width:90%; max-width:500px; margin:20px auto; }
+    select { width:100%; padding:12px; border-radius:12px; border:2px solid #ff6699; margin-bottom:20px; }
+    .card { background:#fff; padding:16px; border-radius:12px; margin-bottom:15px; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+    .card div { margin-bottom:6px; font-size:15px; }
+    .card strong { color:#ff3366; }
+    p { text-align:center; font-size:16px; color:#777; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="menu-icon" onclick="history.back()">←</div>
+    🍱 เมนูโรงอาหาร 2
+  </header>
+
+  <div class="container">
+    <select id="monthSelect" onchange="showMenus()">
+      <option value="">-- เลือกเดือน --</option>
+      <option value="1">มกราคม</option>
+      <option value="2">กุมภาพันธ์</option>
+      <option value="3">มีนาคม</option>
+      <option value="4">เมษายน</option>
+      <option value="5">พฤษภาคม</option>
+      <option value="6">มิถุนายน</option>
+      <option value="7">กรกฎาคม</option>
+      <option value="8">สิงหาคม</option>
+      <option value="9">กันยายน</option>
+      <option value="10">ตุลาคม</option>
+      <option value="11">พฤศจิกายน</option>
+      <option value="12">ธันวาคม</option>
+    </select>
+
+    <div id="menuList"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getDatabase, ref, get, child } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2ZcRI17_XY96HVooElKYHd9H4qVRDZUs",
+      authDomain: "foodcanteen-f2fd0.firebaseapp.com",
+      databaseURL: "https://foodcanteen-f2fd0-default-rtdb.firebaseio.com",
+      projectId: "foodcanteen-f2fd0",
+      storageBucket: "foodcanteen-f2fd0.firebasestorage.app",
+      messagingSenderId: "1095517642184",
+      appId: "1:1095517642184:web:ec8ab6eb530a89625174fd",
+      measurementId: "G-5VR4NVWVTG"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.showMenus = async function() {
+      const month = document.getElementById('monthSelect').value;
+      const menuList = document.getElementById('menuList');
+      menuList.innerHTML = '';
+      if(!month) return;
+
+      try {
+        const snapshot = await get(child(ref(db), 'canteen2/' + month));
+        if(!snapshot.exists()) { menuList.innerHTML="<p>ยังไม่มีข้อมูลเดือนนี้</p>"; return; }
+
+        snapshot.forEach(item => {
+          const data = item.val();
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div><strong>📅 วันที่:</strong> ${data.date}</div>
+            <div><strong>🍛 เมนู:</strong> ${data.menu}</div>
+            <div><strong>🍽️ มื้ออาหาร:</strong> ${data.meal}</div>
+            <div><strong>⚠️ การแพ้อาหาร:</strong> ${data.allergy || 'ไม่มีข้อมูล'}</div>
+          `;
+          menuList.appendChild(card);
+        });
+      } catch(err) {
+        menuList.innerHTML="<p>โหลดข้อมูลล้มเหลว ⚠️</p>";
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
